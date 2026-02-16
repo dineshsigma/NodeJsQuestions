@@ -1,0 +1,193 @@
+A stream in Node.js is a way to read or write data piece-by-piece, without loading the entire data into memory.
+If you load this fully into memory → ❌ Node.js will crash or lag.
+With streams → ✔ Node handles it smoothly, because it processes small chunks.
+
+Giva an example for get data using streams and without streams
+
+reading file ssytem without using streams
+=============================================================
+let fs = require('fs');
+const data = fs.readFileSync('dinesh.txt');
+console.log(data);
+Reading file system using streams
+=============================================================
+let fs = require('fs');
+const stream =  fs.createReadStream('dinesh.txt');
+
+stream.on('data',chunk=>{
+console.log("chunk",chunk);
+})
+
+stream.on('end',()=>{
+console.log("Done");
+})
+
+===============Cluster with Example===================
+Cluster in Node.js is a built‑in module that allows us to run multiple Node.js processes (workers) that all share the same server port. 
+Since one Node process uses only one CPU core, cluster helps us utilize all CPU cores, increase throughput, and improve reliability. 
+If one worker crashes, the master will automatically restart it.
+
+=================Why should we use ======================
+Node.js is single‑threaded, so one process can use only one CPU core. 
+On multi‑core servers, a single Node process under‑utilizes the machine. 
+Cluster lets me fork multiple workers so each worker uses a different CPU core. 
+This gives better performance, more parallel request handling, and automatic restarts if a worker crashes
+=============where to use==================
+Cluster is used for scaling HTTP servers, API gateways, WebSocket servers, or any Node.js backend that needs to handle a large number of concurrent requests.
+It is not good for CPU‑heavy tasks; for CPU‑bound work we should use worker_threads instead
+========================= Example ======================
+// cluster-example.js
+const cluster = require('cluster');
+const http = require('http');
+const os = require('os');
+
+if (cluster.isMaster) {
+  const numCPUs = os.cpus().length;
+  console.log(`Master ${process.pid} is running`);
+
+  // Create one worker per CPU
+  for (let i = 0; i < numCPUs; i++) {
+    cluster.fork();
+  }
+
+  // Restart worker if it crashes
+  cluster.on('exit', (worker) => {
+    console.log(`Worker ${worker.process.pid} died — starting a new one...`);
+    cluster.fork();
+  });
+
+} else {
+  // Worker processes create the server
+  http.createServer((req, res) => {
+    res.end(`Handled by worker ${process.pid}`);
+  }).listen(3000);
+
+  console.log(`Worker ${process.pid} started`);
+}
+===============Buffers==========================================================
+A Buffer is a raw binary data container—think of it as an array of bytes.
+Node.js uses Buffers to handle binary data efficiently, especially when dealing with:
+
+Files (fs)
+Network sockets (TCP/HTTP)
+Streams (gzip, encryption, uploads)
+Images, audio, protocol packets
+Base64/Hex conversions
+
+
+============ bind,call,apply====================================================
+call(thisArg, ...args) → Invoke immediately, setting this to thisArg, pass args individually.
+apply(thisArg, argsArray) → Invoke immediately, setting this to thisArg, pass args as a single array.
+bind(thisArg, ...args) → Does NOT invoke immediately. Returns a new function with this permanently bound (and optionally pre‑filled arguments = partial application).
+
+call — call now with a specific this (args individually)
+===========================================================
+function greet(greeting, punctuation) {
+  return `${greeting}, ${this.name}${punctuation}`;
+}
+
+const person = { name: 'Dinesh' };
+
+console.log(greet.call(person, 'Hello', '!')); // "Hello, Dinesh!"
+
+apply — call now with a specific this (args as an array)
+============================================================
+function sum(a, b, c) {
+  return a + b + c;
+}
+
+console.log(sum.apply(null, [1, 2, 3])); // 6
+
+const nums = [5, 2, 9];
+console.log(Math.max.apply(null, nums)); // 9
+// Modern equivalent:
+console.log(Math.max(...nums)); // 9
+
+bind — create a new function with bound this (and optional partial args)
+========================================================================
+
+function multiply(factor) {
+  return this.base * factor;
+}
+
+const ctx = { base: 10 };
+const times = multiply.bind(ctx);   // 'this' permanently = ctx
+console.log(times(5)); // 50
+
+=============================what is spawn and fork in node js with proper example ==================
+// spawn-example.js
+import { spawn } from 'node:child_process';
+
+// List files (Linux/macOS). On Windows, use: 'cmd', ['/c', 'dir']
+const ls = spawn('ls', ['-lh', '.'], { stdio: ['ignore', 'pipe', 'pipe'] });
+
+ls.stdout.on('data', (chunk) => {
+  process.stdout.write(chunk); // stream to console
+});
+
+ls.stderr.on('data', (chunk) => {
+  process.stderr.write(chunk);
+});
+
+ls.on('close', (code, signal) => {
+  console.log(`ls exited with code=${code} signal=${signal ?? 'none'}`);
+});
+
+ls.on('error', (err) => {
+  console.error('Failed to start process:', err.message);
+});
+================================================================================
+spawn and fork both create child processes. 
+spawn runs any external command and streams its stdout/stderr, 
+so it’s ideal for long‑running or large-output tasks like ffmpeg or psql. 
+fork is specialized for launching another Node.js script and provides a built‑in IPC channel using process.
+send and message events—perfect for Node‑to‑Node worker processes and background jobs. 
+I use spawn for external tools with streaming, and fork when I need two‑way messaging with another Node process
+
+================================================================================
+Explain the Node.js event loop phases.
+What is the call stack, callback queue, microtask queue in Node.js?
+Difference between process.nextTick(), setImmediate(), Promise microtasks?
+What are worker threads? When do we use them?
+How does Node.js handle CPU‑intensive tasks?
+What is the libuv library and its role in Node.js?
+Explain the event-driven architecture of Node.js.
+Difference between synchronous and asynchronous code in Node.js.
+Difference between CommonJS and ES Modules?
+How do you handle 1 million records efficiently in Node.js?
+What is clustering in Node.js? How to implement it?
+How do you scale Node.js horizontally and vertically?
+What is load balancing? How do you implement it with Node.js?
+How to optimize memory usage in Node.js?
+What is stream processing? When is it used?
+Explain callback hell and how to avoid it.
+Difference between Promise, async/await, callbacks.
+What are generators? How can they help async programming?
+What is backpressure in Node.js streams?
+Explain microservices architecture in Node.js.
+How do you communicate between microservices?
+REST
+Message brokers (Kafka, RabbitMQ)
+gRPC
+How do you implement distributed logging?
+How do you handle transactions in microservices?
+What is an API Gateway? Why do we use it?
+Explain middleware in Express.
+Difference between Express and Fastify.
+How to implement global exception handling?
+How do you create custom middleware for logging, security, validation?
+What are route handlers and controllers?
+Explain OWASP risks for APIs.
+How to prevent XSS, CSRF, SQL Injection?
+What is Helmet? How do you use it?
+How do you securely handle secrets and environment variables?
+How to set up rate limiting in Node.js?
+What is JWT? How do you secure JWT tokens?
+Why do we use Redis?
+How to implement distributed caching?
+How to avoid cache stampede?
+Redis Pub/Sub vs Streams.
+
+
+
+
